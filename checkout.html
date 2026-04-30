@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Hexagon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .nav-blur { backdrop-filter: blur(10px); background: rgba(255,255,255,0.92); }
+    .sticky-nav { position: sticky; top: 0; z-index: 50; }
+    .step-circle { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;transition:all 0.3s; }
+    .step-active { background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:white; }
+    .step-done { background:#10b981;color:white; }
+    .step-inactive { background:#e5e7eb;color:#9ca3af; }
+    .step-line { flex:1;height:3px;transition:background 0.3s; }
+    .step-line-done { background:linear-gradient(90deg,#10b981,#3b82f6); }
+    .step-line-inactive { background:#e5e7eb; }
+    .pay-card { border:2px solid #e5e7eb;transition:all 0.3s;cursor:pointer;border-radius:1rem;padding:1rem; }
+    .pay-card:hover { border-color:#3b82f6;background:#eff6ff; }
+    .pay-card.selected { border-color:#1e3a8a;background:#eff6ff;box-shadow:0 0 0 3px rgba(59,130,246,0.2); }
+    .form-input { width:100%;padding:0.75rem 1rem;border:2px solid #e5e7eb;border-radius:0.75rem;outline:none;transition:border 0.2s;font-size:0.95rem; }
+    .form-input:focus { border-color:#3b82f6; }
+    .form-input.error { border-color:#ef4444;background:#fff5f5; }
+    .form-error { color:#ef4444;font-size:0.75rem;margin-top:0.25rem;display:none; }
+    .form-error.show { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation:fadeIn 0.4s ease; }
+    .pulse-ring { animation:pulse-r 1.5s infinite; }
+    @keyframes pulse-r { 0%{box-shadow:0 0 0 0 rgba(16,185,129,0.4)} 70%{box-shadow:0 0 0 12px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+<nav class="sticky-nav nav-blur shadow-lg">
+  <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="text-2xl font-bold flex items-center">
+      <span class="bg-gradient-to-r from-blue-800 to-blue-600 bg-clip-text text-transparent">Hexagon</span>
+    </a>
+    <div class="flex items-center gap-4 text-sm font-medium text-gray-500">
+      <i class="fas fa-lock text-green-500"></i> Pembayaran Aman
+    </div>
+  </div>
+</nav>
+
+<!-- Steps -->
+<div class="bg-white border-b py-6">
+  <div class="container mx-auto px-6 max-w-2xl">
+    <div class="flex items-center gap-2">
+      <div class="text-center flex-shrink-0">
+        <div id="step1-circle" class="step-circle step-active mx-auto">1</div>
+        <p class="text-xs font-bold mt-1 text-blue-800">Informasi</p>
+      </div>
+      <div id="line-1-2" class="step-line step-line-inactive"></div>
+      <div class="text-center flex-shrink-0">
+        <div id="step2-circle" class="step-circle step-inactive mx-auto">2</div>
+        <p class="text-xs font-bold mt-1 text-gray-400">Pembayaran</p>
+      </div>
+      <div id="line-2-3" class="step-line step-line-inactive"></div>
+      <div class="text-center flex-shrink-0">
+        <div id="step3-circle" class="step-circle step-inactive mx-auto">3</div>
+        <p class="text-xs font-bold mt-1 text-gray-400">Konfirmasi</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="flex-grow py-10">
+  <div class="container mx-auto px-6 max-w-5xl">
+    <div class="grid lg:grid-cols-3 gap-8">
+
+      <!-- Left: Steps -->
+      <div class="lg:col-span-2">
+
+        <!-- STEP 1: Customer Info -->
+        <div id="section-step1" class="fade-in">
+          <h2 class="text-2xl font-black text-gray-900 mb-6"><i class="fas fa-user-circle text-blue-600 mr-2"></i>Informasi Pembeli</h2>
+          <div class="bg-white rounded-3xl shadow-lg border border-gray-100 p-6 space-y-5">
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+              <input id="field-name" type="text" placeholder="Contoh: Ahmad Fauzi" class="form-input">
+              <p class="form-error" id="err-name">Nama wajib diisi (min 3 karakter)</p>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+              <input id="field-email" type="email" placeholder="contoh@email.com" class="form-input">
+              <p class="form-error" id="err-email">Format email tidak valid</p>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">No. HP / WhatsApp <span class="text-red-500">*</span></label>
+              <div class="flex gap-2">
+                <span class="flex items-center px-3 bg-gray-100 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm">+62</span>
+                <input id="field-phone" type="tel" placeholder="8123456789" class="form-input flex-1">
+              </div>
+              <p class="form-error" id="err-phone">No HP tidak valid (min 9 digit)</p>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">Alamat Pengiriman <span class="text-red-500">*</span></label>
+              <textarea id="field-address" rows="3" placeholder="Jl. Contoh No. 12, Kota, Provinsi" class="form-input resize-none"></textarea>
+              <p class="form-error" id="err-address">Alamat wajib diisi</p>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">Catatan (Opsional)</label>
+              <input id="field-note" type="text" placeholder="Warna, ukuran, atau permintaan khusus..." class="form-input">
+            </div>
+            <button onclick="goToStep2()" class="w-full bg-gradient-to-r from-blue-800 to-blue-600 text-white py-4 rounded-2xl font-black text-lg hover:from-blue-900 hover:to-blue-700 transition shadow-lg">
+              Lanjut ke Pembayaran <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Payment Method -->
+        <div id="section-step2" class="hidden fade-in">
+          <h2 class="text-2xl font-black text-gray-900 mb-6"><i class="fas fa-credit-card text-blue-600 mr-2"></i>Metode Pembayaran</h2>
+          <div class="bg-white rounded-3xl shadow-lg border border-gray-100 p-6">
+            <p class="text-gray-500 text-sm mb-5 font-medium">Pilih metode pembayaran yang kamu inginkan:</p>
+            <div class="grid sm:grid-cols-3 gap-4 mb-6">
+              <div class="pay-card" onclick="selectPayment('qris', this)">
+                <div class="text-center">
+                  <div class="w-14 h-14 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-qrcode text-white text-2xl"></i>
+                  </div>
+                  <p class="font-black text-sm text-gray-800">QRIS</p>
+                  <p class="text-xs text-gray-500 mt-1">Scan & Pay</p>
+                  <span class="inline-block mt-2 bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">Semua E-Wallet</span>
+                </div>
+              </div>
+              <div class="pay-card" onclick="selectPayment('gopay', this)">
+                <div class="text-center">
+                  <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <span class="text-white font-black text-lg">G</span>
+                  </div>
+                  <p class="font-black text-sm text-gray-800">GoPay</p>
+                  <p class="text-xs text-gray-500 mt-1">via Gojek App</p>
+                  <span class="inline-block mt-2 bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">Instan</span>
+                </div>
+              </div>
+              <div class="pay-card" onclick="selectPayment('dana', this)">
+                <div class="text-center">
+                  <div class="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <span class="text-white font-black text-sm">DANA</span>
+                  </div>
+                  <p class="font-black text-sm text-gray-800">DANA</p>
+                  <p class="text-xs text-gray-500 mt-1">via DANA App</p>
+                  <span class="inline-block mt-2 bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">Instan</span>
+                </div>
+              </div>
+            </div>
+            <p id="err-payment" class="text-red-500 text-sm font-medium hidden mb-3">⚠️ Pilih metode pembayaran dulu!</p>
+
+            <!-- QR Display Area -->
+            <div id="qr-display" class="hidden text-center bg-gray-50 rounded-2xl p-6 mb-5">
+              <p class="text-sm font-bold text-gray-600 mb-2" id="qr-label">Scan QR Code</p>
+              <div id="qr-code" class="mx-auto w-fit p-3 bg-white rounded-xl shadow-md inline-block"></div>
+              <p class="text-xs text-gray-500 mt-3">QR Code berlaku 15 menit</p>
+              <div class="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-gray-700">
+                <i class="fas fa-phone-alt text-blue-500"></i>
+                <span>Nomor tujuan: <span class="text-blue-800">0858-5282-1895</span></span>
+              </div>
+            </div>
+
+            <div class="flex gap-3">
+              <button onclick="backToStep1()" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-2xl font-bold hover:bg-gray-200 transition">
+                <i class="fas fa-arrow-left mr-1"></i> Kembali
+              </button>
+              <button onclick="placeOrder()" class="flex-2 flex-grow bg-gradient-to-r from-blue-800 to-blue-600 text-white py-3 rounded-2xl font-black hover:from-blue-900 transition shadow-lg">
+                <i class="fas fa-check-circle mr-2"></i> Konfirmasi Pesanan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Success -->
+        <div id="section-step3" class="hidden fade-in">
+          <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 text-center">
+            <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 pulse-ring">
+              <i class="fas fa-check-circle text-green-500 text-5xl"></i>
+            </div>
+            <h2 class="text-3xl font-black text-gray-900 mb-2">Pesanan Berhasil! 🎉</h2>
+            <p class="text-gray-500 mb-1">Nomor Order: <strong id="order-number" class="text-blue-800 font-black"></strong></p>
+            <p class="text-gray-500 text-sm mb-6">Email konfirmasi dikirim ke <strong id="success-email" class="text-gray-800"></strong></p>
+            <div id="success-summary" class="text-left bg-gray-50 rounded-2xl p-5 mb-6 text-sm space-y-2"></div>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <a href="shop.html" class="bg-gradient-to-r from-blue-800 to-blue-600 text-white px-8 py-3 rounded-full font-bold hover:shadow-xl transition">
+                <i class="fas fa-store mr-2"></i>Belanja Lagi
+              </a>
+              <a href="orders.html" class="bg-gray-100 text-gray-700 px-8 py-3 rounded-full font-bold hover:bg-gray-200 transition">
+                <i class="fas fa-list mr-2"></i>Riwayat Order
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Order Summary -->
+      <div id="order-sidebar">
+        <div class="bg-white rounded-3xl shadow-lg border border-gray-100 p-6 sticky top-28">
+          <h3 class="text-lg font-black text-gray-900 mb-4">🧾 Ringkasan Pesanan</h3>
+          <div id="checkout-items" class="space-y-3 mb-4 pb-4 border-b border-gray-100 max-h-60 overflow-y-auto"></div>
+          <div class="space-y-2 text-sm mb-4">
+            <div class="flex justify-between text-gray-500"><span>Subtotal</span><span id="co-subtotal" class="font-semibold text-gray-700"></span></div>
+            <div class="flex justify-between text-gray-500"><span>Ongkir</span><span id="co-shipping" class="font-semibold text-green-600"></span></div>
+          </div>
+          <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-4">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-gray-700">Total</span>
+              <span id="co-total" class="text-2xl font-black text-blue-800"></span>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-col gap-2 text-xs text-gray-400 border-t pt-3">
+            <span><i class="fas fa-shield-alt mr-1 text-green-500"></i>Pembayaran 100% Aman</span>
+            <span><i class="fas fa-truck mr-1 text-blue-500"></i>Proses 1x24 Jam</span>
+            <span><i class="fas fa-undo mr-1 text-purple-500"></i>Garansi Retur 7 Hari</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  let selectedPayment = null;
+  let qrGenerated = false;
+
+  function showStep(n) {
+    ['section-step1','section-step2','section-step3'].forEach((id,i)=>{
+      document.getElementById(id).classList.toggle('hidden', i+1 !== n);
+    });
+    [1,2,3].forEach(i=>{
+      const c = document.getElementById(`step${i}-circle`);
+      c.className = 'step-circle mx-auto ' + (i < n ? 'step-done' : i === n ? 'step-active' : 'step-inactive');
+    });
+    if(n >= 2) document.getElementById('line-1-2').className = 'step-line step-line-done';
+    if(n >= 3) document.getElementById('line-2-3').className = 'step-line step-line-done';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function validateEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function validatePhone(p){ return /^\d{9,13}$/.test(p.replace(/[-\s]/g,'')); }
+
+  function setFieldError(id, errId, show){
+    const f=document.getElementById(id), e=document.getElementById(errId);
+    f.classList.toggle('error',show);
+    e.classList.toggle('show',show);
+    return !show;
+  }
+
+  function goToStep2(){
+    const name=document.getElementById('field-name').value.trim();
+    const email=document.getElementById('field-email').value.trim();
+    const phone=document.getElementById('field-phone').value.trim();
+    const address=document.getElementById('field-address').value.trim();
+    const v1=setFieldError('field-name','err-name',name.length<3);
+    const v2=setFieldError('field-email','err-email',!validateEmail(email));
+    const v3=setFieldError('field-phone','err-phone',!validatePhone(phone));
+    const v4=setFieldError('field-address','err-address',address.length<5);
+    if(v1&&v2&&v3&&v4) showStep(2);
+  }
+
+  function backToStep1(){ showStep(1); }
+
+  function selectPayment(method, el){
+    selectedPayment = method;
+    document.querySelectorAll('.pay-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('err-payment').classList.add('hidden');
+    generateQR(method);
+  }
+
+  function generateQR(method){
+    const total = getTotal();
+    const qrArea = document.getElementById('qr-display');
+    const qrDiv = document.getElementById('qr-code');
+    const label = document.getElementById('qr-label');
+    qrArea.classList.remove('hidden');
+    qrDiv.innerHTML = '';
+
+    const paymentData = {
+      qris: `HEXAGON-QRIS|${total}|${Date.now()}`,
+      gopay: `https://gojek.com/pay?to=hexa.official&amount=${total}&ref=${Date.now()}`,
+      dana: `https://link.dana.id/pay?to=hexa.official&amount=${total}&ref=${Date.now()}`
+    };
+
+    const labels = {
+      qris: '📱 Scan QRIS — berlaku 15 menit',
+      gopay: '💚 Bayar via GoPay',
+      dana: '💙 Bayar via DANA'
+    };
+
+    label.textContent = labels[method];
+    new QRCode(qrDiv, {
+      text: paymentData[method],
+      width: 200, height: 200,
+      colorDark:'#1e3a8a', colorLight:'#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function getTotal(){
+    const items = Cart.getItems();
+    const sub = Cart.getTotalPrice();
+    const ship = sub >= 200000 ? 0 : 15000;
+    return sub + ship;
+  }
+
+  function placeOrder(){
+    if(!selectedPayment){
+      document.getElementById('err-payment').classList.remove('hidden');
+      return;
+    }
+    const name=document.getElementById('field-name').value.trim();
+    const email=document.getElementById('field-email').value.trim();
+    const phone=document.getElementById('field-phone').value.trim();
+    const address=document.getElementById('field-address').value.trim();
+    const note=document.getElementById('field-note').value.trim();
+    const items=Cart.getItems();
+    const subtotal=Cart.getTotalPrice();
+    const shipping=subtotal>=200000?0:15000;
+    const total=subtotal+shipping;
+    const orderId='HEX-'+Date.now().toString().slice(-8);
+    const orderDate=new Date().toLocaleDateString('id-ID',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+
+    const order = {
+      id:orderId, date:orderDate, name, email, phone:'+62'+phone, address, note,
+      items, subtotal, shipping, total, payment:selectedPayment, status:'Menunggu Pembayaran'
+    };
+
+    // Save to localStorage
+    const orders = JSON.parse(localStorage.getItem('hexagon_orders')||'[]');
+    orders.unshift(order);
+    localStorage.setItem('hexagon_orders', JSON.stringify(orders));
+
+    // Send email via backend (if available), otherwise skip silently
+    fetch('http://localhost:3001/api/checkout', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(order)
+    }).catch(()=>{ /* backend optional */ });
+
+    Cart.clear();
+    showStep(3);
+
+    document.getElementById('order-number').textContent = orderId;
+    document.getElementById('success-email').textContent = email;
+    document.getElementById('success-summary').innerHTML = `
+      <p><strong>Nama:</strong> ${name}</p>
+      <p><strong>Email:</strong> ${email}</p>
+      <p><strong>No HP:</strong> +62${phone}</p>
+      <p><strong>Produk:</strong><br>
+        ${items.map(i => `- ${i.name}${i.selectedColor ? ' ('+i.selectedColor+')' : ''} x${i.qty}`).join('<br>')}
+      </p>
+      <p><strong>Pembayaran:</strong> ${selectedPayment.toUpperCase()}</p>
+      <p><strong>Total:</strong> ${Cart.formatPrice(total)}</p>
+      <p><strong>Alamat:</strong> ${address}</p>
+      <p class="mt-2 text-green-600 font-bold"><i class="fas fa-info-circle mr-1"></i>Tim Hexagon akan konfirmasi via WhatsApp dalam 1x24 jam.</p>
+    `;
+    document.getElementById('order-sidebar').classList.add('hidden');
+  }
+
+  function renderSidebar(){
+    const items=Cart.getItems();
+    const sub=Cart.getTotalPrice();
+    const ship=sub>=200000?0:15000;
+    document.getElementById('checkout-items').innerHTML = items.length === 0
+      ? '<p class="text-gray-400 text-sm text-center">Keranjang kosong</p>'
+      : items.map(i=>`
+        <div class="flex flex-col gap-1">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-sm text-gray-700 flex-1 leading-tight font-medium">${i.name} <span class="text-gray-400">x${i.qty}</span></span>
+            <span class="text-sm font-bold text-gray-800 flex-shrink-0">${Cart.formatPrice(i.price*i.qty)}</span>
+          </div>
+          ${i.selectedColor ? `<span class="text-[10px] font-bold text-blue-600 uppercase">Warna: ${i.selectedColor}</span>` : ''}
+        </div>`).join('');
+    document.getElementById('co-subtotal').textContent = Cart.formatPrice(sub);
+    document.getElementById('co-shipping').textContent = ship===0?'GRATIS ✅':Cart.formatPrice(ship);
+    document.getElementById('co-total').textContent = Cart.formatPrice(sub+ship);
+  }
+
+  renderSidebar();
+</script>
+</body>
+</html>

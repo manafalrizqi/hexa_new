@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keranjang Belanja — Hexagon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; }
+    .nav-blur { backdrop-filter: blur(10px); background: rgba(255,255,255,0.92); }
+    .sticky-nav { position: sticky; top: 0; z-index: 50; transition: all 0.3s; }
+    .cart-item { transition: all 0.3s ease; }
+    .cart-item.removing { transform: translateX(100%); opacity: 0; }
+    .qty-btn { transition: all 0.2s; }
+    .qty-btn:hover:not(:disabled) { background: #dbeafe; transform: scale(1.05); }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .toast-notification {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .toast-notification.show { transform: translateX(0); }
+    @keyframes slide-in { from{transform:translateY(-20px);opacity:0} to{transform:translateY(0);opacity:1} }
+    .slide-in { animation: slide-in 0.3s ease; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+<!-- Navbar -->
+<nav class="sticky-nav nav-blur shadow-lg">
+  <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="text-2xl font-bold flex items-center group">
+      <img src="ChatGPT Image 10 Sep 2025, 19.11.40.png" class="w-8 h-8 mr-2 group-hover:rotate-12 transition-transform" onerror="this.style.display='none'">
+      <span class="bg-gradient-to-r from-blue-800 to-blue-600 bg-clip-text text-transparent">Hexagon</span>
+    </a>
+    <div class="hidden md:flex items-center space-x-8">
+      <a href="index.html" class="hover:text-blue-800 transition font-medium">Home</a>
+      <a href="shop.html" class="hover:text-blue-800 transition font-medium">Shop</a>
+      <a href="cart.html" class="text-blue-800 font-bold relative group">
+        Keranjang
+        <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800"></span>
+      </a>
+      <a href="orders.html" class="hover:text-blue-800 transition font-medium">Riwayat Order</a>
+    </div>
+    <button id="mobile-menu-button" class="md:hidden text-2xl text-gray-700"><i class="fas fa-bars"></i></button>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden px-6 pb-6 bg-white shadow-lg space-y-3">
+    <a href="index.html" class="block py-2 hover:text-blue-800 pl-4">Home</a>
+    <a href="shop.html" class="block py-2 hover:text-blue-800 pl-4">Shop</a>
+    <a href="cart.html" class="block py-2 font-bold text-blue-800 border-l-4 border-blue-800 pl-4">Keranjang</a>
+    <a href="orders.html" class="block py-2 hover:text-blue-800 pl-4">Riwayat Order</a>
+  </div>
+</nav>
+
+<!-- Header -->
+<section class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white py-10">
+  <div class="container mx-auto px-6">
+    <h1 class="text-3xl md:text-4xl font-black mb-1" style="font-family:'Bebas Neue',cursive">
+      <i class="fas fa-shopping-cart mr-3 text-blue-300"></i>Keranjang Belanja
+    </h1>
+    <p class="text-blue-200">Review item yang akan kamu beli</p>
+  </div>
+</section>
+
+<!-- Cart Content -->
+<main class="flex-grow py-10">
+  <div class="container mx-auto px-6">
+
+    <!-- Empty Cart -->
+    <div id="empty-cart" class="hidden text-center py-24">
+      <div class="text-8xl mb-6">🛒</div>
+      <h2 class="text-2xl font-black text-gray-700 mb-3">Keranjangmu Masih Kosong</h2>
+      <p class="text-gray-500 mb-8">Yuk tambahkan produk Hexagon favoritmu!</p>
+      <a href="shop.html" class="inline-block bg-gradient-to-r from-blue-800 to-blue-600 text-white px-10 py-4 rounded-full font-black text-lg hover:shadow-xl transition-all transform hover:scale-105">
+        <i class="fas fa-store mr-2"></i> Mulai Belanja
+      </a>
+    </div>
+
+    <!-- Cart Items -->
+    <div id="cart-content" class="hidden">
+      <div class="grid lg:grid-cols-3 gap-8">
+
+        <!-- Items List -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xl font-black text-gray-800" id="cart-item-count">Loading...</h2>
+            <button onclick="clearCart()" class="text-red-400 hover:text-red-600 text-sm font-semibold transition flex items-center gap-1">
+              <i class="fas fa-trash"></i> Hapus Semua
+            </button>
+          </div>
+          <div id="cart-items-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl shadow-lg border border-gray-100 p-6 sticky top-28">
+            <h2 class="text-xl font-black text-gray-900 mb-5">📋 Ringkasan Order</h2>
+
+            <!-- Item breakdown -->
+            <div id="summary-items" class="space-y-3 mb-4 pb-4 border-b border-gray-100"></div>
+
+            <!-- Subtotal -->
+            <div class="space-y-2 mb-4">
+              <div class="flex justify-between text-sm text-gray-500">
+                <span>Subtotal</span>
+                <span id="summary-subtotal" class="font-semibold text-gray-700"></span>
+              </div>
+              <div class="flex justify-between text-sm text-gray-500">
+                <span>Ongkos Kirim</span>
+                <span id="summary-shipping" class="font-semibold text-green-600"></span>
+              </div>
+              <div class="flex justify-between text-sm text-gray-500">
+                <span>Diskon</span>
+                <span id="summary-discount" class="font-semibold text-red-500"></span>
+              </div>
+            </div>
+
+            <!-- Total -->
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-4 mb-5">
+              <div class="flex justify-between items-baseline">
+                <span class="text-gray-700 font-bold">Total Pembayaran</span>
+                <span id="summary-total" class="text-2xl font-black text-blue-800"></span>
+              </div>
+            </div>
+
+            <!-- Promo Code -->
+            <div class="mb-5">
+              <div class="flex gap-2">
+                <input id="promo-input" type="text" placeholder="Kode promo..." class="flex-1 px-3 py-2 rounded-xl border-2 border-gray-200 focus:border-blue-400 focus:outline-none text-sm font-medium">
+                <button onclick="applyPromo()" class="bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-900 transition">Pakai</button>
+              </div>
+              <p id="promo-msg" class="text-xs mt-1 font-medium"></p>
+            </div>
+
+            <a href="checkout.html" class="block w-full text-center bg-gradient-to-r from-blue-800 to-blue-600 hover:from-blue-900 hover:to-blue-700 text-white py-4 rounded-2xl font-black text-lg transition shadow-xl hover:shadow-blue-300 transform hover:scale-[1.02]">
+              <i class="fas fa-credit-card mr-2"></i> Checkout Sekarang
+            </a>
+            <a href="shop.html" class="block w-full text-center mt-3 text-blue-800 font-semibold hover:underline text-sm">
+              <i class="fas fa-arrow-left mr-1"></i> Lanjut Belanja
+            </a>
+
+            <!-- Trust -->
+            <div class="mt-4 pt-4 border-t border-gray-100 flex justify-center gap-4 text-xs text-gray-400">
+              <span><i class="fas fa-lock mr-1 text-green-500"></i>Transaksi Aman</span>
+              <span><i class="fas fa-shield-alt mr-1 text-blue-500"></i>SNI Certified</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-white pt-10 pb-6 border-t-4 border-blue-800">
+  <div class="container mx-auto px-6 text-center text-gray-400 text-sm">
+    <p>© 2026 HEXAGON BRAND INDONESIA. ALL RIGHTS RESERVED.</p>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast" class="toast-notification">
+  <div class="bg-gray-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 min-w-[280px]">
+    <div id="toast-icon" class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white"><i class="fas fa-check text-sm"></i></div>
+    <div>
+      <div id="toast-title" class="font-bold text-sm">Berhasil!</div>
+      <div id="toast-msg" class="text-gray-400 text-xs mt-0.5"></div>
+    </div>
+    <button onclick="document.getElementById('toast').classList.remove('show')" class="ml-auto text-gray-500 hover:text-white"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  let promoApplied = false;
+  let promoDiscount = 0;
+  let toastTimer;
+
+  function showToast(title, msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-msg').textContent = msg;
+    const icon = document.getElementById('toast-icon');
+    if (type === 'success') {
+      icon.className = 'w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white';
+      icon.innerHTML = '<i class="fas fa-check text-sm"></i>';
+    } else {
+      icon.className = 'w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white';
+      icon.innerHTML = '<i class="fas fa-times text-sm"></i>';
+    }
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promo-input').value.trim().toUpperCase();
+    const msgEl = document.getElementById('promo-msg');
+    if (code === 'HEXA10') {
+      promoApplied = true;
+      promoDiscount = 0.10;
+      msgEl.textContent = '✅ Kode promo berhasil! Diskon 10%';
+      msgEl.className = 'text-xs mt-1 font-medium text-green-600';
+      renderCart();
+      showToast('Promo Applied! 🎉', 'Kode HEXA10 memberikan diskon 10%.', 'success');
+    } else if (code === 'HEXAVIP') {
+      promoApplied = true;
+      promoDiscount = 0.15;
+      msgEl.textContent = '✅ VIP Promo aktif! Diskon 15%';
+      msgEl.className = 'text-xs mt-1 font-medium text-green-600';
+      renderCart();
+      showToast('VIP Promo! 🌟', 'Kode HEXAVIP memberikan diskon 15%.', 'success');
+    } else {
+      promoApplied = false;
+      promoDiscount = 0;
+      msgEl.textContent = '❌ Kode promo tidak valid.';
+      msgEl.className = 'text-xs mt-1 font-medium text-red-500';
+      showToast('Kode Tidak Valid', 'Coba kode: HEXA10 atau HEXAVIP', 'error');
+    }
+  }
+
+  function removeItem(productId, itemName, color = null) {
+    const el = document.getElementById(`cart-item-${productId}-${color || 'none'}`);
+    if (el) {
+      el.classList.add('removing');
+      setTimeout(() => {
+        Cart.removeItem(productId, color);
+        renderCart();
+        showToast('Dihapus', `${itemName}${color ? ' ('+color+')' : ''} dihapus dari keranjang.`, 'error');
+      }, 300);
+    }
+  }
+
+  function updateQty(productId, newQty, color = null) {
+    Cart.updateQty(productId, parseInt(newQty), color);
+    renderCart();
+  }
+
+  function clearCart() {
+    if (confirm('Hapus semua item dari keranjang?')) {
+      Cart.clear();
+      renderCart();
+      showToast('Keranjang Dikosongkan', 'Semua item telah dihapus.', 'error');
+    }
+  }
+
+  function renderCart() {
+    const items = Cart.getItems();
+    const emptyCart = document.getElementById('empty-cart');
+    const cartContent = document.getElementById('cart-content');
+
+    if (items.length === 0) {
+      emptyCart.classList.remove('hidden');
+      cartContent.classList.add('hidden');
+      return;
+    }
+
+    emptyCart.classList.add('hidden');
+    cartContent.classList.remove('hidden');
+
+    const subtotal = Cart.getTotalPrice();
+    const shipping = subtotal >= 200000 ? 0 : 15000;
+    const discountAmount = promoApplied ? Math.round(subtotal * promoDiscount) : 0;
+    const total = subtotal + shipping - discountAmount;
+
+    // Update count
+    const totalCount = Cart.getTotalCount();
+    document.getElementById('cart-item-count').textContent = `${totalCount} Item di Keranjang`;
+
+    // Render item cards
+    const listEl = document.getElementById('cart-items-list');
+    listEl.innerHTML = items.map(item => {
+      const product = PRODUCTS.find(p => p.id === item.id);
+      const imgSrc = product ? product.image : '';
+      return `
+      <div id="cart-item-${item.id}-${item.selectedColor || 'none'}" class="cart-item slide-in bg-white rounded-2xl shadow border border-gray-100 p-4 flex gap-4">
+        <img src="${imgSrc}" alt="${item.name}" class="w-24 h-24 object-cover rounded-xl flex-shrink-0"
+          onerror="this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'96\\' height=\\'96\\'><rect fill=\\'%231e3a8a\\' width=\\'96\\' height=\\'96\\'/><text x=\\'50%\\' y=\\'50%\\' text-anchor=\\'middle\\' fill=\\'white\\' font-size=\\'10\\' dy=\\'.35em\\'>IMG</text></svg>'">
+        <div class="flex-grow min-w-0">
+          <p class="font-bold text-gray-900 text-sm leading-tight mb-1 truncate">${item.name}</p>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs text-gray-500">${item.category}</span>
+            ${item.selectedColor ? `<span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-[10px] font-bold">WARNA: ${item.selectedColor.toUpperCase()}</span>` : ''}
+          </div>
+          <p class="text-blue-800 font-black">${Cart.formatPrice(item.price)}</p>
+          <p class="text-xs text-gray-400">Subtotal: <strong class="text-gray-700">${Cart.formatPrice(item.price * item.qty)}</strong></p>
+        </div>
+        <div class="flex flex-col items-end justify-between flex-shrink-0">
+          <button onclick="removeItem('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.selectedColor ? `'${item.selectedColor}'` : 'null'})" class="text-red-400 hover:text-red-600 transition w-8 h-8 rounded-lg hover:bg-red-50 flex items-center justify-center">
+            <i class="fas fa-trash text-xs"></i>
+          </button>
+          <div class="flex items-center border-2 border-gray-200 rounded-xl overflow-hidden">
+            <button onclick="updateQty('${item.id}', ${item.qty - 1}, ${item.selectedColor ? `'${item.selectedColor}'` : 'null'})" class="qty-btn w-8 h-8 flex items-center justify-center text-gray-600 font-bold bg-gray-50" ${item.qty <= 1 ? 'disabled' : ''}>−</button>
+            <input type="number" value="${item.qty}" min="1" max="99"
+              onchange="updateQty('${item.id}', this.value, ${item.selectedColor ? `'${item.selectedColor}'` : 'null'})"
+              class="w-10 text-center font-bold text-sm border-0 outline-none bg-white">
+            <button onclick="updateQty('${item.id}', ${item.qty + 1}, ${item.selectedColor ? `'${item.selectedColor}'` : 'null'})" class="qty-btn w-8 h-8 flex items-center justify-center text-gray-600 font-bold bg-gray-50">+</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Summary items
+    document.getElementById('summary-items').innerHTML = items.map(item => `
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600 truncate flex-1 mr-2">${item.name}${item.selectedColor ? ' ('+item.selectedColor+')' : ''} x${item.qty}</span>
+        <span class="font-semibold text-gray-800 flex-shrink-0">${Cart.formatPrice(item.price * item.qty)}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('summary-subtotal').textContent = Cart.formatPrice(subtotal);
+    document.getElementById('summary-shipping').textContent = shipping === 0 ? 'GRATIS ✅' : Cart.formatPrice(shipping);
+    document.getElementById('summary-discount').textContent = discountAmount > 0 ? `- ${Cart.formatPrice(discountAmount)}` : 'Rp 0';
+    document.getElementById('summary-total').textContent = Cart.formatPrice(total);
+  }
+
+  document.getElementById('mobile-menu-button').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+
+  // Init
+  renderCart();
+</script>
+</body>
+</html>

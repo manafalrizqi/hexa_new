@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Hexagon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .hero-gradient { 
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-gradient::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.05" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,101.3C1248,85,1344,75,1392,69.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+      background-size: cover;
+    }
+    .title-gradient {
+      font-family: 'Bebas Neue', cursive;
+      background: linear-gradient(135deg, #ffffff 0%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradient-shift 3s ease infinite;
+    }
+    @keyframes gradient-shift {
+      0%, 100% { filter: hue-rotate(0deg); }
+      50% { filter: hue-rotate(30deg); }
+    }
+    .contact-card {
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    .contact-card:hover::before {
+      left: 100%;
+    }
+    .contact-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    .form-input {
+      transition: all 0.3s;
+      position: relative;
+    }
+    .form-input:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+    }
+    .submit-button {
+      background: linear-gradient(135deg, #3b82f6, #1e40af);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .submit-button::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .submit-button:active::after {
+      width: 300px;
+      height: 300px;
+    }
+    .social-icon {
+      transition: all 0.3s;
+    }
+    .social-icon:hover {
+      transform: translateY(-5px) rotate(5deg);
+    }
+    .floating-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      animation: float-shape 20s infinite ease-in-out;
+    }
+    @keyframes float-shape {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-50px) rotate(180deg); }
+    }
+    .nav-blur {
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: all 0.3s;
+    }
+    .success-message {
+      animation: slideIn 0.5s ease;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen">
+
+<nav class="sticky-nav nav-blur shadow-md">
+  <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="text-2xl font-bold flex items-center group">
+      <img src="ChatGPT Image 10 Sep 2025, 19.11.40.png" class="w-8 h-8 mr-2 group-hover:rotate-12 transition-transform"> 
+      <span class="bg-gradient-to-r from-blue-800 to-blue-600 bg-clip-text text-transparent">Hexagon</span>
+    </a>
+    <div class="hidden md:flex items-center space-x-8">
+      <a href="index.html" class="hover:text-blue-800 transition font-medium group relative">
+        Home
+        <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-0 group-hover:scale-x-100 transition-transform"></span>
+      </a>
+      <a href="about.html" class="hover:text-blue-800 transition font-medium group relative">
+        About
+        <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-0 group-hover:scale-x-100 transition-transform"></span>
+      </a>
+      <a href="contact.html" class="text-blue-800 font-bold relative">
+        Contact
+        <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-100"></span>
+      </a>
+      <a href="games.html" class="hover:text-blue-800 transition font-medium group relative">
+        Games
+        <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-0 group-hover:scale-x-100 transition-transform"></span>
+      </a>
+      <a href="shop.html" class="hover:text-blue-800 transition font-medium group relative">
+        Shop
+        <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-0 group-hover:scale-x-100 transition-transform"></span>
+      </a>
+      <a href="cart.html" class="relative bg-gradient-to-r from-blue-800 to-blue-600 text-white px-6 py-2 rounded-full font-bold hover:shadow-xl transition-all transform hover:scale-105 flex items-center gap-2">
+        <i class="fas fa-shopping-cart text-lg"></i> Cart
+        <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full hidden items-center justify-center font-bold">0</span>
+      </a>
+    </div>
+    <button id="mobile-menu-button" class="md:hidden text-2xl text-gray-700 hover:text-blue-800 transition">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden px-6 pb-6 bg-white shadow-lg space-y-4">
+    <a href="index.html" class="block py-2 hover:text-blue-800 transition pl-4">Home</a>
+    <a href="about.html" class="block py-2 hover:text-blue-800 transition pl-4">About</a>
+    <a href="contact.html" class="block py-2 font-bold text-blue-800 border-l-4 border-blue-800 pl-4">Contact</a>
+    <a href="games.html" class="block py-2 hover:text-blue-800 transition pl-4">Games</a>
+    <a href="shop.html" class="block py-2 hover:text-blue-800 transition pl-4">Shop</a>
+    <a href="cart.html" class="block py-3 bg-gradient-to-r from-blue-800 to-blue-600 text-white text-center rounded-xl font-bold"><i class="fas fa-shopping-cart mr-2"></i>Keranjang</a>
+  </div>
+</nav>
+
+<main class="flex-grow mt-20">
+  <section class="relative py-20 hero-gradient text-center text-white">
+    <div class="floating-shapes">
+      <div class="shape w-32 h-32 bg-white rounded-full top-10 left-10"></div>
+      <div class="shape w-24 h-24 bg-white rounded-full top-1/3 right-20" style="animation-delay: 5s;"></div>
+      <div class="shape w-40 h-40 bg-white rounded-full bottom-20 left-1/4" style="animation-delay: 10s;"></div>
+    </div>
+    
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="inline-flex items-center bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
+        <span class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
+        <span class="text-sm font-medium">Online</span>
+      </div>
+      <h1 class="text-5xl font-black mb-4 title-gradient">Get In Touch.</h1>
+      <p class="text-blue-100 text-lg max-w-xl mx-auto">Ada kendala atau mau tanya stok? Admin Hexagon siap bantu lu fast response!</p>
+    </div>
+  </section>
+
+  <section class="py-20 container mx-auto px-6">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16">
+      
+      <div class="space-y-12">
+        <div>
+          <h2 class="text-3xl font-bold text-gray-800 mb-6">
+            <span class="bg-gradient-to-r from-blue-800 to-purple-800 bg-clip-text text-transparent">Informasi Kontak</span>
+          </h2>
+          <div class="space-y-6">
+            <div class="contact-card flex items-center gap-6 p-6 bg-white rounded-2xl shadow-md border-l-4 border-blue-800">
+              <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg">
+                <i class="fas fa-map-marker-alt"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800">Alamat</h4>
+                <p class="text-gray-600">Jl. Abdul Muis No 44. Jakarta Pusat </p>
+              </div>
+            </div>
+            
+            <div class="contact-card flex items-center gap-6 p-6 bg-white rounded-2xl shadow-md border-l-4 border-green-600">
+              <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg">
+                <i class="fab fa-whatsapp"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800">WhatsApp</h4>
+                <p class="text-gray-600">+62 858-5282-1895</p>
+              </div>
+            </div>
+            
+            <div class="contact-card flex items-center gap-6 p-6 bg-white rounded-2xl shadow-md border-l-4 border-red-600">
+              <div class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg">
+                <i class="fas fa-envelope"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800">Email</h4>
+                <p class="text-gray-600">support@hexagon.co.id</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Ikuti Update Kami</h3>
+          <div class="flex gap-4">
+            <a href="https://www.instagram.com/hexa.official6/" target="_blank" class="social-icon w-16 h-16 bg-gradient-to-br from-pink-500 to-purple-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-xl">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://wa.me/6285852821895" target="_blank" class="social-icon w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-xl">
+              <i class="fab fa-whatsapp"></i>
+            </a>
+            <!-- <a href="#" class="social-icon w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-xl">
+              <i class="fab fa-facebook"></i>
+            </a> -->
+          </div>
+          
+          <div class="mt-8 bg-gradient-to-br from-blue-50 to-purple-50 p-6 rounded-2xl">
+            <h4 class="font-bold text-gray-800 mb-3">Jam Operasional</h4>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Senin - Jumat</span>
+                <span class="font-bold text-gray-800">--</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Sabtu</span>
+                <span class="font-bold text-gray-800">--</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Minggu</span>
+                <span class="font-bold text-gray-800">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-gray-50 to-white p-8 md:p-10 rounded-[2.5rem] shadow-2xl border-t-8 border-blue-800 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full -mr-16 -mt-16 opacity-50"></div>
+        <h3 class="text-2xl font-black text-gray-800 mb-8">Kirim Pesan Cepat</h3>
+        <form id="contact-form" class="space-y-6 relative z-10">
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-2 tracking-widest">Nama Lengkap</label>
+            <input type="text" class="form-input w-full bg-gray-50 border-2 border-gray-100 p-4 rounded-xl focus:outline-none focus:border-blue-800" placeholder="Masukkan nama" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-2 tracking-widest">Alamat Email</label>
+            <input type="email" class="form-input w-full bg-gray-50 border-2 border-gray-100 p-4 rounded-xl focus:outline-none focus:border-blue-800" placeholder="@gmail.com" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-2 tracking-widest">Pesan mu</label>
+            <textarea rows="4" class="form-input w-full bg-gray-50 border-2 border-gray-100 p-4 rounded-xl focus:outline-none focus:border-blue-800 resize-none" placeholder="Tulis keluhan atau pertanyaan lu di sini..." required></textarea>
+          </div>
+          <button type="submit" class="submit-button w-full text-white py-4 rounded-xl font-black text-lg shadow-xl hover:shadow-2xl transition-all transform active:scale-95 uppercase tracking-tighter">
+            Kirim Sekarang <i class="fas fa-paper-plane ml-2"></i>
+          </button>
+        </form>
+        <div id="form-message" class="mt-6 hidden p-4 rounded-xl text-center font-bold"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="py-16 bg-gradient-to-br from-blue-800 to-purple-900 text-white">
+    <div class="container mx-auto px-6 text-center">
+      <h2 class="text-3xl font-black mb-4">Butuh Bantuan Segera?</h2>
+      <p class="text-xl mb-8 text-blue-100">Tim support kami siap membantu Anda 24/7</p>
+      <div class="flex flex-col md:flex-row gap-4 justify-center">
+        <a href="https://wa.me/6285852821895" class="inline-flex items-center justify-center bg-green-500 text-white px-8 py-4 rounded-full font-bold hover:bg-green-600 transition-all transform hover:scale-105">
+          <i class="fab fa-whatsapp mr-2 text-xl"></i>
+          Chat WhatsApp
+        </a>
+        <!-- <a href="tel:+6285852821895" class="inline-flex items-center justify-center bg-white text-blue-900 px-8 py-4 rounded-full font-bold hover:bg-gray-100 transition-all transform hover:scale-105">
+          <i class="fas fa-phone mr-2 text-xl"></i>
+          Telepon Sekarang
+        </a> -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-gray-900 text-white pt-16 pb-8 border-t-4 border-blue-800 relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-blue-900/10 to-purple-900/10"></div>
+  <div class="container mx-auto px-6 grid md:grid-cols-3 gap-12 text-center md:text-left relative z-10">
+    <div>
+      <h3 class="text-2xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">HEXAGON.</h3>
+      <p class="text-gray-400 leading-relaxed">"Daya tahan bukan pilihan, tapi keharusan. Pilih yang pasti, pilih Hexagon."</p>
+      <div class="mt-6 flex gap-3 justify-center md:justify-start">
+        <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs font-bold flex items-center">
+          <i class="fas fa-check-circle mr-1"></i> SNI Certified
+        </span>
+        <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-xs font-bold flex items-center">
+          <i class="fas fa-shield-alt mr-1"></i> Official Warranty
+        </span>
+      </div>
+    </div>
+    <div>
+      <h4 class="font-bold mb-4 uppercase tracking-widest text-blue-400">Quick Links</h4>
+      <ul class="space-y-2 text-gray-400 font-medium">
+        <li><a href="index.html" class="hover:text-white transition flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i> Home</a></li>
+        <li><a href="about.html" class="hover:text-white transition flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i> About Us</a></li>
+        <li><a href="games.html" class="hover:text-white transition flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i> Hexa Arcade</a></li>
+        <li><a href="contact.html" class="hover:text-white transition flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i> Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-bold mb-4 uppercase tracking-widest text-blue-400">Connect With Us</h4>
+      <div class="flex gap-4 justify-center md:justify-start mb-6">
+        <a href="https://www.instagram.com/hexa.official6/" target="_blank" class="w-12 h-12 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center hover:scale-110 transition shadow-lg">
+          <i class="fab fa-instagram text-xl"></i>
+        </a>
+        <a href="https://wa.me/6285852821895" target="_blank" class="w-12 h-12 rounded-xl bg-gradient-to-r from-green-500 to-green-600 flex items-center justify-center hover:scale-110 transition shadow-lg">
+          <i class="fab fa-whatsapp text-xl"></i>
+        </a>
+        <!-- <a href="#" class="w-12 h-12 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center hover:scale-110 transition shadow-lg">
+          <i class="fab fa-facebook text-xl"></i>
+        </a> -->
+      </div>
+      <!-- <div class="bg-gray-800 p-4 rounded-2xl"> -->
+        <!-- <p class="text-sm font-bold mb-2">Need Help?</p>
+        <a href="https://wa.me/6285852821895" class="text-green-400 hover:text-green-300 transition">
+          <i class="fas fa-phone mr-2"></i> +62 858-5282-1895
+        </a> -->
+      </div>
+    </div>
+  </div>
+  <div class="mt-16 text-center text-gray-500 text-xs border-t border-gray-800 pt-8 tracking-widest relative z-10">
+    <p>© 2026 HEXAGON BRAND INDONESIA. ALL RIGHTS RESERVED.</p>
+    <p class="mt-2">Made with <i class="fas fa-heart text-red-500"></i> in Indonesia</p>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  document.getElementById('mobile-menu-button').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+
+  // Add scroll effect to navbar
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('.sticky-nav');
+    if (window.scrollY > 50) {
+      nav.classList.add('shadow-xl');
+    } else {
+      nav.classList.remove('shadow-xl');
+    }
+  });
+</script>
+<script src="js/cart.js"></script>
+<script>
+  // Form handler
+  const contactForm = document.getElementById('contact-form');
+  const formMessage = document.getElementById('form-message');
+  
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formMessage.className = "mt-6 p-4 bg-green-100 text-green-700 rounded-xl text-center font-bold success-message";
+    formMessage.innerHTML = '<i class="fas fa-check-circle mr-2"></i> GOKIL! Pesan lu udah masuk. Tunggu balesan kami ya!';
+    contactForm.reset();
+    setTimeout(() => {
+      formMessage.classList.add("hidden");
+    }, 5000);
+  });
+
+  // Intersection Observer for animations
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.contact-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

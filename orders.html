@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Order — Hexagon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .nav-blur { backdrop-filter: blur(10px); background: rgba(255,255,255,0.92); }
+    .sticky-nav { position: sticky; top: 0; z-index: 50; }
+    .order-card { transition: all 0.3s; }
+    .order-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.1); transform: translateY(-2px); }
+    .status-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 800; }
+    .status-waiting { background: #fef3c7; color: #92400e; }
+    .status-paid { background: #d1fae5; color: #065f46; }
+    .status-shipped { background: #dbeafe; color: #1e3a8a; }
+    .detail-panel { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .detail-panel.open { max-height: 600px; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeIn 0.4s ease both; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+<nav class="sticky-nav nav-blur shadow-lg">
+  <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="text-2xl font-bold flex items-center group">
+      <img src="ChatGPT Image 10 Sep 2025, 19.11.40.png" class="w-8 h-8 mr-2 group-hover:rotate-12 transition-transform" onerror="this.style.display='none'">
+      <span class="bg-gradient-to-r from-blue-800 to-blue-600 bg-clip-text text-transparent">Hexagon</span>
+    </a>
+    <div class="hidden md:flex items-center space-x-8">
+      <a href="index.html" class="hover:text-blue-800 transition font-medium">Home</a>
+      <a href="shop.html" class="hover:text-blue-800 transition font-medium">Shop</a>
+      <a href="cart.html" class="relative hover:text-blue-800 transition font-medium flex items-center gap-2">
+        <i class="fas fa-shopping-cart"></i> Cart
+        <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full hidden items-center justify-center font-bold">0</span>
+      </a>
+      <a href="orders.html" class="text-blue-800 font-bold relative">Riwayat Order<span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800"></span></a>
+    </div>
+    <button id="mobile-menu-button" class="md:hidden text-2xl text-gray-700"><i class="fas fa-bars"></i></button>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden px-6 pb-6 bg-white shadow-lg space-y-3">
+    <a href="index.html" class="block py-2 hover:text-blue-800 pl-4">Home</a>
+    <a href="shop.html" class="block py-2 hover:text-blue-800 pl-4">Shop</a>
+    <a href="cart.html" class="block py-2 hover:text-blue-800 pl-4">Cart</a>
+    <a href="orders.html" class="block py-2 font-bold text-blue-800 border-l-4 border-blue-800 pl-4">Riwayat Order</a>
+  </div>
+</nav>
+
+<!-- Header -->
+<section class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white py-12">
+  <div class="container mx-auto px-6">
+    <h1 class="text-4xl font-black mb-2" style="font-family:'Bebas Neue',cursive">
+      <i class="fas fa-receipt mr-3 text-blue-300"></i>Riwayat Pesanan
+    </h1>
+    <p class="text-blue-200">Semua pesanan yang pernah kamu buat di Hexagon Store</p>
+  </div>
+</section>
+
+<main class="flex-grow py-10">
+  <div class="container mx-auto px-6 max-w-4xl">
+
+    <!-- Stats -->
+    <div id="stats-row" class="grid grid-cols-3 gap-4 mb-8 hidden">
+      <div class="bg-white rounded-2xl p-4 text-center shadow border border-gray-100">
+        <div id="stat-total" class="text-3xl font-black text-blue-800">0</div>
+        <div class="text-xs text-gray-500 mt-1 font-medium">Total Order</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 text-center shadow border border-gray-100">
+        <div id="stat-spend" class="text-xl font-black text-green-600">Rp0</div>
+        <div class="text-xs text-gray-500 mt-1 font-medium">Total Belanja</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 text-center shadow border border-gray-100">
+        <div id="stat-items" class="text-3xl font-black text-purple-600">0</div>
+        <div class="text-xs text-gray-500 mt-1 font-medium">Total Produk</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="flex gap-3 mb-6">
+      <div class="relative flex-1">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input id="search-order" type="text" placeholder="Cari nama, email, atau no order..." class="w-full pl-12 pr-4 py-3 rounded-2xl border-2 border-gray-200 focus:border-blue-500 focus:outline-none font-medium">
+      </div>
+      <button onclick="clearAllOrders()" class="px-4 py-3 bg-red-50 text-red-500 rounded-2xl font-bold hover:bg-red-100 transition text-sm border-2 border-red-100">
+        <i class="fas fa-trash mr-1"></i> Hapus Semua
+      </button>
+    </div>
+
+    <!-- Empty -->
+    <div id="empty-orders" class="hidden text-center py-20">
+      <div class="text-7xl mb-4">📭</div>
+      <h2 class="text-2xl font-black text-gray-700 mb-2">Belum Ada Pesanan</h2>
+      <p class="text-gray-500 mb-6">Yuk mulai belanja produk Hexagon!</p>
+      <a href="shop.html" class="inline-block bg-gradient-to-r from-blue-800 to-blue-600 text-white px-8 py-3 rounded-full font-black hover:shadow-xl transition">
+        <i class="fas fa-store mr-2"></i>Belanja Sekarang
+      </a>
+    </div>
+
+    <!-- Orders List -->
+    <div id="orders-list" class="space-y-4"></div>
+  </div>
+</main>
+
+<footer class="bg-gray-900 text-white pt-8 pb-5 border-t-4 border-blue-800">
+  <div class="container mx-auto px-6 text-center text-gray-400 text-sm">
+    © 2026 HEXAGON BRAND INDONESIA. ALL RIGHTS RESERVED.
+  </div>
+</footer>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  const PAYMENT_LABELS = { qris: 'QRIS', gopay: 'GoPay', dana: 'DANA' };
+  const STATUS_CLASS = {
+    'Menunggu Pembayaran': 'status-waiting',
+    'Lunas': 'status-paid',
+    'Dikirim': 'status-shipped'
+  };
+
+  function getOrders() {
+    return JSON.parse(localStorage.getItem('hexagon_orders') || '[]');
+  }
+
+  function clearAllOrders() {
+    if (confirm('Hapus semua riwayat order?')) {
+      localStorage.removeItem('hexagon_orders');
+      renderOrders();
+    }
+  }
+
+  function changeStatus(orderId, newStatus) {
+    const orders = getOrders();
+    const o = orders.find(o => o.id === orderId);
+    if (o) { o.status = newStatus; localStorage.setItem('hexagon_orders', JSON.stringify(orders)); renderOrders(); }
+  }
+
+  function toggleDetail(id) {
+    const panel = document.getElementById('detail-' + id);
+    panel.classList.toggle('open');
+    const icon = document.getElementById('icon-' + id);
+    icon.style.transform = panel.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+  }
+
+  function renderOrders(filter = '') {
+    let orders = getOrders();
+    if (filter) {
+      const q = filter.toLowerCase();
+      orders = orders.filter(o =>
+        o.name.toLowerCase().includes(q) ||
+        o.email.toLowerCase().includes(q) ||
+        o.id.toLowerCase().includes(q)
+      );
+    }
+
+    const empty = document.getElementById('empty-orders');
+    const list = document.getElementById('orders-list');
+
+    // Stats
+    const allOrders = getOrders();
+    if (allOrders.length > 0) {
+      document.getElementById('stats-row').classList.remove('hidden');
+      document.getElementById('stat-total').textContent = allOrders.length;
+      document.getElementById('stat-spend').textContent = Cart.formatPrice(allOrders.reduce((s, o) => s + o.total, 0));
+      document.getElementById('stat-items').textContent = allOrders.reduce((s, o) => s + o.items.reduce((si, i) => si + i.qty, 0), 0);
+    } else {
+      document.getElementById('stats-row').classList.add('hidden');
+    }
+
+    if (orders.length === 0) {
+      empty.classList.remove('hidden');
+      list.innerHTML = '';
+      return;
+    }
+    empty.classList.add('hidden');
+
+    list.innerHTML = orders.map((o, idx) => {
+      const statusClass = STATUS_CLASS[o.status] || 'status-waiting';
+      const payLabel = PAYMENT_LABELS[o.payment] || o.payment;
+      return `
+      <div class="order-card fade-in bg-white rounded-3xl shadow border border-gray-100 overflow-hidden" style="animation-delay:${idx * 0.05}s">
+        <div class="p-5 cursor-pointer" onclick="toggleDetail('${o.id}')">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="font-black text-gray-900">${o.id}</span>
+                <span class="status-badge ${statusClass}">${o.status}</span>
+                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">${payLabel}</span>
+              </div>
+              <p class="text-sm text-gray-500"><i class="fas fa-user mr-1"></i>${o.name} · <i class="fas fa-envelope mr-1 ml-1"></i>${o.email}</p>
+              <p class="text-xs text-gray-400 mt-1"><i class="fas fa-clock mr-1"></i>${o.date}</p>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <p class="text-xl font-black text-blue-800">${Cart.formatPrice(o.total)}</p>
+              <p class="text-xs text-gray-500">${o.items.reduce((s,i)=>s+i.qty,0)} item</p>
+              <i id="icon-${o.id}" class="fas fa-chevron-down text-gray-400 mt-2 transition-transform duration-300 block text-right"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div id="detail-${o.id}" class="detail-panel">
+          <div class="border-t border-gray-100 p-5 space-y-4">
+            <!-- Items -->
+            <div>
+              <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">📦 Item Pesanan</p>
+              <div class="space-y-2">
+                ${o.items.map(item => `
+                  <div class="flex flex-col gap-1 bg-gray-50 rounded-xl p-3">
+                    <div class="flex justify-between items-center">
+                      <span class="text-sm font-medium text-gray-700">${item.name} <span class="text-gray-400">x${item.qty}</span></span>
+                      <span class="text-sm font-bold text-gray-800">${Cart.formatPrice(item.price * item.qty)}</span>
+                    </div>
+                    ${item.selectedColor ? `<span class="text-[10px] font-bold text-blue-600 uppercase">Warna: ${item.selectedColor}</span>` : ''}
+                  </div>`).join('')}
+              </div>
+            </div>
+            <!-- Info -->
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="font-bold text-gray-500 text-xs mb-1">KONTAK</p>
+                <p class="text-gray-700">${o.phone}</p>
+                <p class="text-gray-700">${o.email}</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="font-bold text-gray-500 text-xs mb-1">ALAMAT</p>
+                <p class="text-gray-700 text-xs leading-relaxed">${o.address || '-'}</p>
+              </div>
+            </div>
+            <!-- Summary -->
+            <div class="flex justify-between items-center bg-blue-50 rounded-xl p-3 text-sm">
+              <div class="space-y-1 text-gray-600">
+                <p>Subtotal: ${Cart.formatPrice(o.subtotal)}</p>
+                <p>Ongkir: ${o.shipping === 0 ? 'GRATIS' : Cart.formatPrice(o.shipping)}</p>
+              </div>
+              <p class="text-xl font-black text-blue-800">${Cart.formatPrice(o.total)}</p>
+            </div>
+            <!-- Actions -->
+            <div class="flex gap-2 flex-wrap">
+              <span class="text-xs font-bold text-gray-500">Update Status:</span>
+              ${['Menunggu Pembayaran','Lunas','Dikirim'].map(s => `
+                <button onclick="changeStatus('${o.id}','${s}')"
+                  class="text-xs px-3 py-1.5 rounded-full font-bold border-2 transition ${o.status===s ? 'bg-blue-800 text-white border-blue-800' : 'border-gray-200 text-gray-600 hover:border-blue-300'}">
+                  ${s}
+                </button>`).join('')}
+            </div>
+            ${o.note ? `<div class="bg-yellow-50 rounded-xl p-3 text-sm"><span class="font-bold text-yellow-700">📝 Catatan: </span><span class="text-gray-700">${o.note}</span></div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('search-order').addEventListener('input', e => renderOrders(e.target.value.trim()));
+  document.getElementById('mobile-menu-button').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+
+  renderOrders();
+</script>
+</body>
+</html>

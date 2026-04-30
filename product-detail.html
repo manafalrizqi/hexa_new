@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Produk — Hexagon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; }
+    .nav-blur { backdrop-filter: blur(10px); background: rgba(255,255,255,0.92); }
+    .sticky-nav { position: sticky; top: 0; z-index: 50; transition: all 0.3s; }
+    .thumb-img { transition: all 0.2s; cursor: pointer; }
+    .thumb-img.active { border-color: #1e3a8a; opacity: 1; }
+    .thumb-img:not(.active) { opacity: 0.6; }
+    .thumb-img:hover { opacity: 1; }
+    .qty-btn { transition: all 0.2s; }
+    .qty-btn:hover { transform: scale(1.1); }
+    .toast-notification {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .toast-notification.show { transform: translateX(0); }
+    @keyframes bounce-in { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+    .bounce-in { animation: bounce-in 0.4s ease; }
+    .tab-btn.active { background: linear-gradient(135deg,#1e3a8a,#3b82f6); color: white; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+<!-- Navbar -->
+<nav class="sticky-nav nav-blur shadow-lg">
+  <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="index.html" class="text-2xl font-bold flex items-center group">
+      <img src="ChatGPT Image 10 Sep 2025, 19.11.40.png" class="w-8 h-8 mr-2 group-hover:rotate-12 transition-transform" onerror="this.style.display='none'">
+      <span class="bg-gradient-to-r from-blue-800 to-blue-600 bg-clip-text text-transparent">Hexagon</span>
+    </a>
+    <div class="hidden md:flex items-center space-x-8">
+      <a href="index.html" class="hover:text-blue-800 transition font-medium group relative">Home<span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-0 group-hover:scale-x-100 transition-transform"></span></a>
+      <a href="shop.html" class="hover:text-blue-800 transition font-medium group relative">Shop<span class="absolute -bottom-1 left-0 w-full h-0.5 bg-blue-800 transform scale-x-0 group-hover:scale-x-100 transition-transform"></span></a>
+      <a href="cart.html" class="relative bg-gradient-to-r from-blue-800 to-blue-600 text-white px-5 py-2 rounded-full font-bold hover:shadow-xl transition-all transform hover:scale-105 flex items-center gap-2">
+        <i class="fas fa-shopping-cart"></i><span>Cart</span>
+        <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full hidden items-center justify-center font-bold">0</span>
+      </a>
+    </div>
+    <button id="mobile-menu-button" class="md:hidden text-2xl text-gray-700 hover:text-blue-800 transition"><i class="fas fa-bars"></i></button>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden px-6 pb-6 bg-white shadow-lg space-y-3">
+    <a href="index.html" class="block py-2 hover:text-blue-800 pl-4">Home</a>
+    <a href="shop.html" class="block py-2 hover:text-blue-800 pl-4">Shop</a>
+    <a href="cart.html" class="block py-3 bg-gradient-to-r from-blue-800 to-blue-600 text-white text-center rounded-xl font-bold">Keranjang</a>
+  </div>
+</nav>
+
+<!-- Breadcrumb -->
+<div class="bg-white border-b border-gray-100 py-3">
+  <div class="container mx-auto px-6 flex items-center gap-2 text-sm text-gray-500">
+    <a href="index.html" class="hover:text-blue-800 transition">Home</a>
+    <i class="fas fa-chevron-right text-xs"></i>
+    <a href="shop.html" class="hover:text-blue-800 transition">Shop</a>
+    <i class="fas fa-chevron-right text-xs"></i>
+    <span id="breadcrumb-name" class="text-gray-800 font-medium">Loading...</span>
+  </div>
+</div>
+
+<!-- Product Content -->
+<main class="flex-grow py-12">
+  <div class="container mx-auto px-6">
+    <!-- Loading state -->
+    <div id="product-loading" class="text-center py-24">
+      <div class="w-16 h-16 border-4 border-blue-800 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-gray-500">Memuat produk...</p>
+    </div>
+
+    <!-- Product Not Found -->
+    <div id="product-not-found" class="hidden text-center py-24">
+      <div class="text-7xl mb-4">😢</div>
+      <h2 class="text-2xl font-bold text-gray-700 mb-2">Produk Tidak Ditemukan</h2>
+      <a href="shop.html" class="mt-4 inline-block bg-blue-800 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-900 transition">Kembali ke Shop</a>
+    </div>
+
+    <!-- Product Detail -->
+    <div id="product-detail" class="hidden">
+      <div class="grid lg:grid-cols-2 gap-12">
+        <!-- Left: Images -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl p-4 shadow-lg overflow-hidden">
+            <img id="main-image" src="" alt="" class="w-full h-80 md:h-[450px] object-cover rounded-2xl bounce-in">
+          </div>
+          <div id="thumbnails" class="flex gap-3"></div>
+        </div>
+
+        <!-- Right: Info -->
+        <div class="space-y-6">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <span id="product-category" class="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full"></span>
+              <span id="product-badge" class="text-xs font-black px-3 py-1 rounded-full"></span>
+            </div>
+            <h1 id="product-name" class="text-3xl md:text-4xl font-black text-gray-900 leading-tight mb-3"></h1>
+            <div class="flex items-center gap-3">
+              <div id="product-stars" class="flex"></div>
+              <span id="product-rating" class="font-bold text-gray-700"></span>
+              <span id="product-reviews" class="text-gray-400 text-sm"></span>
+            </div>
+          </div>
+
+          <!-- Price -->
+          <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-5">
+            <div class="flex items-baseline gap-3">
+              <span id="product-price" class="text-4xl font-black text-blue-800"></span>
+              <span id="product-original-price" class="text-xl text-gray-400 line-through"></span>
+              <span id="product-discount" class="bg-red-500 text-white text-sm font-bold px-2 py-0.5 rounded-full"></span>
+            </div>
+            <p class="text-green-600 text-sm font-medium mt-2"><i class="fas fa-tag mr-1"></i> Harga sudah termasuk pajak</p>
+          </div>
+
+          <!-- Description -->
+          <p id="product-description" class="text-gray-600 leading-relaxed text-lg"></p>
+
+          <!-- Features -->
+          <div id="product-features-container">
+            <div class="font-bold text-gray-800 mb-3">✨ Keunggulan:</div>
+            <div id="product-features" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Stock -->
+          <div id="product-stock-info" class="flex items-center gap-2 text-sm font-medium"></div>
+
+          <!-- Color Selection -->
+          <div id="color-selection" class="hidden space-y-3">
+            <span class="font-semibold text-gray-700 block">Pilih Warna:</span>
+            <div id="color-options" class="flex gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="flex items-center gap-4">
+            <span class="font-semibold text-gray-700">Jumlah:</span>
+            <div class="flex items-center border-2 border-gray-200 rounded-xl overflow-hidden">
+              <button id="qty-minus" onclick="changeQty(-1)" class="qty-btn w-10 h-10 bg-gray-100 hover:bg-blue-100 flex items-center justify-center text-lg font-bold text-gray-600">−</button>
+              <span id="qty-display" class="w-12 text-center font-bold text-lg">1</span>
+              <button id="qty-plus" onclick="changeQty(1)" class="qty-btn w-10 h-10 bg-gray-100 hover:bg-blue-100 flex items-center justify-center text-lg font-bold text-gray-600">+</button>
+            </div>
+            <span id="qty-total" class="text-sm text-gray-500 font-medium"></span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="btn-add-cart" onclick="handleAddToCart()" class="flex-1 bg-gradient-to-r from-blue-800 to-blue-600 hover:from-blue-900 hover:to-blue-700 text-white py-4 rounded-2xl font-black text-lg transition shadow-xl hover:shadow-blue-300 transform hover:scale-[1.02]">
+              <i class="fas fa-shopping-cart mr-2"></i> Tambah ke Keranjang
+            </button>
+            <a id="btn-buy-now" href="checkout.html" class="flex-1 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white py-4 rounded-2xl font-black text-lg transition text-center shadow-xl hover:shadow-orange-300 transform hover:scale-[1.02]">
+              <i class="fas fa-bolt mr-2"></i> Beli Sekarang
+            </a>
+          </div>
+
+          <!-- Trust badges -->
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="bg-green-50 rounded-xl p-3 text-center">
+              <i class="fas fa-shield-alt text-green-500 text-xl mb-1"></i>
+              <p class="text-xs font-bold text-green-700">Garansi Resmi</p>
+            </div>
+            <div class="bg-blue-50 rounded-xl p-3 text-center">
+              <i class="fas fa-truck text-blue-500 text-xl mb-1"></i>
+              <p class="text-xs font-bold text-blue-700">Pengiriman Cepat</p>
+            </div>
+            <div class="bg-purple-50 rounded-xl p-3 text-center">
+              <i class="fas fa-undo text-purple-500 text-xl mb-1"></i>
+              <p class="text-xs font-bold text-purple-700">Return 7 Hari</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs: Spesifikasi & Ulasan -->
+      <div class="mt-16">
+        <div class="flex gap-2 border-b border-gray-200 mb-8">
+          <button class="tab-btn active px-6 py-3 rounded-t-xl font-bold text-sm transition" onclick="switchTab('specs', this)">📋 Spesifikasi</button>
+          <button class="tab-btn px-6 py-3 rounded-t-xl font-bold text-sm bg-gray-100 text-gray-600 transition" onclick="switchTab('reviews', this)">⭐ Ulasan Pembeli</button>
+        </div>
+
+        <!-- Specs Tab -->
+        <div id="tab-specs" class="grid md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Reviews Tab -->
+        <div id="tab-reviews" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-gray-100">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold">A</div>
+              <div>
+                <p class="font-bold text-gray-800">Andi S.</p>
+                <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+              </div>
+              <span class="ml-auto text-xs text-gray-400">2 minggu lalu</span>
+            </div>
+            <p class="text-gray-600 text-sm">Kualitasnya juara! Charger cepat banget, HP 0% ke 50% kurang dari 30 menit. Packaging rapih dan ada garansinya. Recommended banget!</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-gray-100">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-10 h-10 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center text-white font-bold">R</div>
+              <div>
+                <p class="font-bold text-gray-800">Rina K.</p>
+                <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div>
+              </div>
+              <span class="ml-auto text-xs text-gray-400">1 bulan lalu</span>
+            </div>
+            <p class="text-gray-600 text-sm">Sudah pakai 2 bulan, masih ok. Kabelnya kuat dan tidak mudah rusak. Harga sepadan dengan kualitas.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-gray-100">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 rounded-full flex items-center justify-center text-white font-bold">B</div>
+              <div>
+                <p class="font-bold text-gray-800">Budi P.</p>
+                <div class="flex text-yellow-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+              </div>
+              <span class="ml-auto text-xs text-gray-400">3 minggu lalu</span>
+            </div>
+            <p class="text-gray-600 text-sm">Pengiriman cepat, produk original sesuai foto. Charger tidak panas meski dipakai lama. Worth it!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Products -->
+      <div class="mt-16">
+        <h2 class="text-2xl font-black text-gray-900 mb-6">🔥 Produk Serupa</h2>
+        <div id="related-products" class="grid grid-cols-2 md:grid-cols-4 gap-5"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-white pt-10 pb-6 border-t-4 border-blue-800 mt-12">
+  <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between gap-6 text-center md:text-left">
+    <div>
+      <h3 class="text-xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">HEXAGON.</h3>
+      <p class="text-gray-400 text-sm">Aksesori charging premium untuk Indonesia.</p>
+    </div>
+    <div class="text-gray-400 text-sm flex flex-col gap-2">
+      <a href="shop.html" class="hover:text-white transition">← Kembali ke Toko</a>
+      <a href="cart.html" class="hover:text-white transition">🛒 Lihat Keranjang</a>
+      <a href="orders.html" class="hover:text-white transition">📋 Riwayat Order</a>
+    </div>
+  </div>
+  <div class="mt-8 text-center text-gray-500 text-xs border-t border-gray-800 pt-4">
+    © 2026 HEXAGON BRAND INDONESIA. ALL RIGHTS RESERVED.
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast" class="toast-notification">
+  <div class="bg-gray-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 min-w-[280px]">
+    <div id="toast-icon" class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white"><i class="fas fa-check text-sm"></i></div>
+    <div>
+      <div id="toast-title" class="font-bold text-sm">Berhasil!</div>
+      <div id="toast-msg" class="text-gray-400 text-xs mt-0.5">Item ditambahkan ke keranjang.</div>
+    </div>
+    <button onclick="document.getElementById('toast').classList.remove('show')" class="ml-auto text-gray-500 hover:text-white transition"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  let currentProduct = null;
+  let currentQty = 1;
+  let selectedColor = null;
+  let toastTimer;
+
+  // Get product ID from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const productId = urlParams.get('id');
+
+  function renderStars(rating) {
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      if (i <= Math.floor(rating)) html += '<i class="fas fa-star text-yellow-400"></i>';
+      else if (i - rating < 1) html += '<i class="fas fa-star-half-alt text-yellow-400"></i>';
+      else html += '<i class="far fa-star text-yellow-300"></i>';
+    }
+    return html;
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.classList.add('bg-gray-100', 'text-gray-600');
+    });
+    btn.classList.add('active');
+    btn.classList.remove('bg-gray-100', 'text-gray-600');
+    document.getElementById('tab-specs').classList.toggle('hidden', tab !== 'specs');
+    document.getElementById('tab-reviews').classList.toggle('hidden', tab !== 'reviews');
+  }
+
+  function changeQty(delta) {
+    if (!currentProduct) return;
+    currentQty = Math.max(1, Math.min(currentProduct.stock, currentQty + delta));
+    document.getElementById('qty-display').textContent = currentQty;
+    document.getElementById('qty-total').textContent = `= ${Cart.formatPrice(currentProduct.price * currentQty)}`;
+  }
+
+  function switchImage(src, thumbEl) {
+    document.getElementById('main-image').src = src;
+    document.querySelectorAll('.thumb-img').forEach(t => t.classList.remove('active'));
+    thumbEl.classList.add('active');
+  }
+
+  function selectColor(color, el) {
+    selectedColor = color;
+    document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('border-blue-800', 'bg-blue-50'));
+    el.classList.add('border-blue-800', 'bg-blue-50');
+  }
+
+  function handleAddToCart() {
+    if (!currentProduct) return;
+    if (currentProduct.colors && !selectedColor) {
+      showToast('⚠️ Peringatan', 'Silakan pilih warna terlebih dahulu.', 'warning');
+      return;
+    }
+    
+    // Add color info to product object for cart
+    const itemToAdd = { ...currentProduct };
+    if (selectedColor) itemToAdd.selectedColor = selectedColor;
+
+    Cart.addItem(itemToAdd, currentQty);
+    showToast('Ditambahkan! 🎉', `${currentProduct.name} ${selectedColor ? '('+selectedColor+') ' : ''}(x${currentQty}) ada di keranjang.`, 'success');
+  }
+
+  function showToast(title, msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-msg').textContent = msg;
+    const icon = document.getElementById('toast-icon');
+    if (type === 'success') {
+      icon.className = 'w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white';
+      icon.innerHTML = '<i class="fas fa-check text-sm"></i>';
+    } else if (type === 'warning') {
+      icon.className = 'w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white';
+      icon.innerHTML = '<i class="fas fa-exclamation text-sm"></i>';
+    }
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function loadProduct() {
+    document.getElementById('product-loading').classList.add('hidden');
+    const product = PRODUCTS.find(p => p.id === productId);
+    if (!product) {
+      document.getElementById('product-not-found').classList.remove('hidden');
+      return;
+    }
+
+    currentProduct = product;
+    document.title = `${product.name} — Hexagon`;
+    document.getElementById('product-detail').classList.remove('hidden');
+
+    // Breadcrumb
+    document.getElementById('breadcrumb-name').textContent = product.name;
+
+    // Images
+    document.getElementById('main-image').src = product.image;
+    document.getElementById('main-image').alt = product.name;
+    const thumbsContainer = document.getElementById('thumbnails');
+    thumbsContainer.innerHTML = product.images.map((img, i) => `
+      <img src="${img}" alt="Gambar ${i+1}" onclick="switchImage('${img}', this)"
+        class="thumb-img w-20 h-20 object-cover rounded-xl border-2 border-gray-200 ${i === 0 ? 'active' : ''}"
+        onerror="this.style.display='none'">
+    `).join('');
+
+    // Badges
+    document.getElementById('product-category').textContent = product.category;
+    const badgeEl = document.getElementById('product-badge');
+    badgeEl.textContent = product.badge;
+    badgeEl.className = `text-xs font-black px-3 py-1 rounded-full badge-${product.badgeColor}`;
+
+    // Info
+    document.getElementById('product-name').textContent = product.name;
+    document.getElementById('product-stars').innerHTML = renderStars(product.rating);
+    document.getElementById('product-rating').textContent = product.rating;
+    document.getElementById('product-reviews').textContent = `(${product.reviews} ulasan)`;
+    document.getElementById('product-description').textContent = product.description;
+
+    // Price
+    document.getElementById('product-price').textContent = Cart.formatPrice(product.price);
+    if (product.originalPrice > product.price) {
+      document.getElementById('product-original-price').textContent = Cart.formatPrice(product.originalPrice);
+      const disc = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+      document.getElementById('product-discount').textContent = `-${disc}%`;
+    }
+
+    // Features
+    document.getElementById('product-features').innerHTML = product.features.map(f =>
+      `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold"><i class="fas fa-check mr-1 text-xs"></i>${f}</span>`
+    ).join('');
+
+    // Colors
+    const colorSection = document.getElementById('color-selection');
+    if (product.colors && product.colors.length > 0) {
+      colorSection.classList.remove('hidden');
+      document.getElementById('color-options').innerHTML = product.colors.map(c => `
+        <button onclick="selectColor('${c}', this)" class="color-btn flex-1 border-2 border-gray-200 py-3 rounded-xl font-bold transition hover:border-blue-400">
+          ${c}
+        </button>
+      `).join('');
+    } else {
+      colorSection.classList.add('hidden');
+    }
+
+    // Stock
+    const stockEl = document.getElementById('product-stock-info');
+    if (product.stock < 10) {
+      stockEl.innerHTML = `<i class="fas fa-exclamation-triangle text-orange-500"></i><span class="text-orange-600 font-semibold">Stok terbatas: hanya ${product.stock} tersisa!</span>`;
+    } else {
+      stockEl.innerHTML = `<i class="fas fa-check-circle text-green-500"></i><span class="text-green-600 font-semibold">Tersedia: ${product.stock} unit</span>`;
+    }
+
+    // Qty total
+    document.getElementById('qty-total').textContent = `= ${Cart.formatPrice(product.price)}`;
+
+    // Buy Now redirect
+    document.getElementById('btn-buy-now').addEventListener('click', (e) => {
+      e.preventDefault();
+      Cart.addItem(product, currentQty);
+      window.location.href = 'checkout.html';
+    });
+
+    // Specs tab
+    document.getElementById('tab-specs').innerHTML = product.specs.map(s => `
+      <div class="bg-white rounded-2xl p-4 border border-gray-100 flex justify-between items-center">
+        <span class="text-gray-500 font-medium">${s.label}</span>
+        <span class="font-bold text-gray-800">${s.value}</span>
+      </div>
+    `).join('');
+
+    // Related products
+    const related = PRODUCTS.filter(p => p.id !== product.id && p.category === product.category).slice(0, 2);
+    const others = PRODUCTS.filter(p => p.id !== product.id && p.category !== product.category).slice(0, 2);
+    const relatedList = [...related, ...others].slice(0, 4);
+    document.getElementById('related-products').innerHTML = relatedList.map(p => `
+      <a href="product-detail.html?id=${p.id}" class="bg-white rounded-2xl shadow p-3 border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition block">
+        <img src="${p.image}" alt="${p.name}" class="w-full h-32 object-cover rounded-xl mb-3" onerror="this.style.display='none'">
+        <p class="font-bold text-sm text-gray-800 leading-tight mb-1 line-clamp-2">${p.name}</p>
+        <p class="text-blue-800 font-black text-sm">${Cart.formatPrice(p.price)}</p>
+      </a>
+    `).join('');
+  }
+
+  document.getElementById('mobile-menu-button').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+
+  loadProduct();
+</script>
+</body>
+</html>

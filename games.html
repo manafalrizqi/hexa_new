@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hexagon Arcade - Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;900&display=swap');
+    
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .game-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: rotate(45deg);
+      transition: all 0.6s;
+      opacity: 0;
+    }
+    
+    .game-card:hover::before {
+      animation: shine 0.6s ease-in-out;
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); opacity: 0; }
+    }
+    
+    .game-card:hover {
+      transform: translateY(-15px) scale(1.03);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    
+    #game-canvas {
+      background: linear-gradient(to bottom, #1a1a2e, #16213e);
+      border-radius: 1.5rem;
+      cursor: none;
+      touch-action: none;
+      width: 100%;
+      max-width: 350px;
+      height: 400px;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.2), 0 10px 20px rgba(0,0,0,0.3);
+      border: 2px solid #3a3a5a;
+    }
+    
+    .memory-card {
+      cursor: pointer;
+      height: 110px;
+      perspective: 1000px;
+      transition: transform 0.3s;
+    }
+    
+    .memory-card:hover {
+      transform: scale(1.05);
+    }
+    
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    
+    .memory-card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+    
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .card-front {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      color: white;
+      font-size: 2rem;
+    }
+    
+    .card-back {
+      background: linear-gradient(135deg, #ffffff, #f0f0f0);
+      color: #1e3a8a;
+      transform: rotateY(180deg);
+      border: 3px solid #1e3a8a;
+      font-size: 2.5rem;
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+    
+    .floating {
+      animation: floating 3s ease-in-out infinite;
+    }
+    
+    @keyframes floating {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .glow {
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+    }
+    
+    .title-animation {
+      font-family: 'Bebas Neue', cursive;
+      background: linear-gradient(to right, #1e3a8a, #3b82f6, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradient 3s ease infinite;
+      background-size: 200% 200%;
+    }
+    
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .game-button {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    
+    .game-button::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .game-button:active::after {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .reward-modal {
+      backdrop-filter: blur(5px);
+    }
+    
+    .particle {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      animation: particle-animation 1s ease-out forwards;
+    }
+    
+    @keyframes particle-animation {
+      0% {
+        transform: translate(0, 0) scale(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y)) scale(1);
+        opacity: 0;
+      }
+    }
+    
+    .difficulty-btn {
+      transition: all 0.3s;
+    }
+    
+    .difficulty-btn:hover {
+      transform: translateY(-3px);
+    }
+    
+    .difficulty-btn.active {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <nav class="bg-white/90 backdrop-blur-md shadow-lg p-4 sticky top-0 z-40">
+    <div class="container mx-auto flex justify-between items-center">
+      <a href="index.html" class="text-xl font-bold text-blue-900 flex items-center italic underline hover:text-blue-700 transition">
+        <i class="fas fa-arrow-left mr-2"></i> KEMBALI
+      </a>
+      <span class="font-black text-gray-700 tracking-widest uppercase text-sm bg-white px-4 py-2 rounded-full shadow-md">
+        <i class="fas fa-gamepad mr-2 text-blue-600"></i> Arcade Mode
+      </span>
+    </div>
+  </nav>
+
+  <main class="flex-grow container mx-auto px-6 py-10">
+    <div id="selection-screen" class="max-w-4xl mx-auto text-center">
+      <h1 class="text-6xl md:text-7xl font-black mb-10 title-animation">Pilih Game Lu</h1>
+      <p class="text-white/80 text-lg mb-12 max-w-2xl mx-auto">Dapatkan kesempatan menangkan reward eksklusif dari Hexagon dengan menyelesaikan game-game seru ini!</p>
+      
+      <div class="grid md:grid-cols-2 gap-8">
+        <div onclick="showDifficulty('memory')" class="game-card bg-gradient-to-br from-blue-600 to-blue-800 p-10 rounded-3xl shadow-xl border-b-8 border-blue-900 cursor-pointer text-white">
+          <div class="floating">
+            <i class="fas fa-brain text-6xl mb-6 text-yellow-300"></i>
+          </div>
+          <h2 class="text-3xl font-bold uppercase mb-3">Memory Match</h2>
+          <p class="text-sm text-blue-100 font-medium">Temukan pasangan logo Hexagon dengan cepat!</p>
+          <div class="mt-6 flex justify-center gap-2">
+            <span class="bg-white/20 px-3 py-1 rounded-full text-xs">2 Levels</span>
+            <span class="bg-white/20 px-3 py-1 rounded-full text-xs">Time: No Limit</span>
+          </div>
+          <div class="mt-4 bg-white/10 rounded-full h-2 overflow-hidden">
+            <div class="bg-yellow-300 h-full w-3/4 rounded-full"></div>
+          </div>
+        </div>
+        
+        <div onclick="showDifficulty('catcher')" class="game-card bg-gradient-to-br from-yellow-500 to-orange-600 p-10 rounded-3xl shadow-xl border-b-8 border-orange-700 cursor-pointer text-white">
+          <div class="floating">
+            <i class="fas fa-charging-station text-6xl mb-6 text-white"></i>
+          </div>
+          <h2 class="text-3xl font-bold uppercase mb-3">Power Catcher</h2>
+          <p class="text-sm text-yellow-50 font-medium">Tangkap semua power dan isi daya HP sampe 100%!</p>
+          <div class="mt-6 flex justify-center gap-2">
+            <span class="bg-white/20 px-3 py-1 rounded-full text-xs">2 Levels</span>
+            <span class="bg-white/20 px-3 py-1 rounded-full text-xs">Time: Limited</span>
+          </div>
+          <div class="mt-4 bg-white/10 rounded-full h-2 overflow-hidden">
+            <div class="bg-white h-full w-1/2 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-12 bg-white/10 backdrop-blur-md rounded-2xl p-6 max-w-2xl mx-auto">
+        <h3 class="text-white font-bold text-lg mb-3"><i class="fas fa-trophy mr-2 text-yellow-400"></i> Cara Bermain & Menang</h3>
+        <p class="text-white/80 text-sm">Selesaikan salah satu game dengan baik untuk membuka reward modal. Pilih reward yang kamu inginkan, screenshot, dan tunjukkan ke admin Instagram Hexagon untuk klaim hadiahmu!</p>
+      </div>
+    </div>
+
+    <!-- Difficulty Selection Modal -->
+    <div id="difficulty-modal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-6 text-center">
+      <div class="bg-gradient-to-br from-white to-gray-100 rounded-[3rem] p-10 max-w-md w-full shadow-2xl transform transition-all">
+        <h2 class="text-4xl font-black mb-8 italic uppercase bg-gradient-to-r from-blue-800 to-purple-800 bg-clip-text text-transparent">Pilih Tingkat Kesulitan</h2>
+        
+        <div class="grid grid-cols-2 gap-6 mb-8">
+          <button id="easy-btn" onclick="startGame('easy')" class="difficulty-btn bg-gradient-to-r from-green-500 to-green-700 text-white p-6 rounded-3xl font-bold hover:from-green-600 hover:to-green-800 transition-all transform hover:scale-105 shadow-lg">
+            <i class="fas fa-smile text-3xl mb-2"></i>
+            <div class="text-xl">EASY</div>
+            <div class="text-xs mt-2 opacity-80">Pemula</div>
+          </button>
+          
+          <button id="hard-btn" onclick="startGame('hard')" class="difficulty-btn bg-gradient-to-r from-red-500 to-red-700 text-white p-6 rounded-3xl font-bold hover:from-red-600 hover:to-red-800 transition-all transform hover:scale-105 shadow-lg">
+            <i class="fas fa-fire text-3xl mb-2"></i>
+            <div class="text-xl">HARD</div>
+            <div class="text-xs mt-2 opacity-80">Ahli</div>
+          </button>
+        </div>
+        
+        <button onclick="closeDifficultyModal()" class="text-gray-500 hover:text-gray-700 font-medium">
+          <i class="fas fa-times mr-2"></i> Batal
+        </button>
+      </div>
+    </div>
+
+    <div id="game-arena" class="hidden max-w-lg mx-auto bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-[2.5rem] shadow-2xl border-4 border-blue-900 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-900/20 to-purple-900/20 pointer-events-none"></div>
+      
+      <div class="flex justify-between items-center mb-6 relative z-10">
+        <button onclick="location.reload()" class="bg-red-500 text-white w-12 h-12 rounded-full font-bold shadow-lg hover:bg-red-600 transition hover:rotate-90">
+          <i class="fas fa-times"></i>
+        </button>
+        <div id="stat-display" class="text-2xl font-black text-white italic tracking-tighter bg-white/10 px-4 py-2 rounded-full"></div>
+      </div>
+      
+      <div id="game-root" class="flex justify-center bg-gradient-to-br from-gray-700 to-gray-800 rounded-3xl p-4 min-h-[420px] items-center relative z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/10 to-purple-900/10 rounded-3xl pointer-events-none"></div>
+      </div>
+      
+      <div class="mt-4 text-center">
+        <p class="text-white/60 text-xs">Geser atau klik untuk berinteraksi dengan game</p>
+      </div>
+    </div>
+
+    <div id="reward-modal" class="reward-modal fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-6 text-center">
+      <div class="bg-gradient-to-br from-white to-gray-100 rounded-[3rem] p-10 max-w-sm w-full shadow-2xl transform transition-all relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-900/10 to-purple-900/10 pointer-events-none"></div>
+        
+        <div class="text-7xl mb-6 text-yellow-500 animate-bounce relative z-10">
+          <i class="fas fa-trophy"></i>
+        </div>
+        
+        <h2 class="text-4xl font-black mb-4 italic uppercase bg-gradient-to-r from-blue-800 to-purple-800 bg-clip-text text-transparent relative z-10">GGWP!</h2>
+        
+        <p class="text-gray-600 mb-8 font-bold leading-relaxed relative z-10">Pilih reward lu buat bukti kalau lu fans Hexagon sejati!</p>
+        
+        <div class="grid grid-cols-2 gap-4 relative z-10">
+          <button onclick="claimReward('Pin Eksklusif')" class="game-button bg-gradient-to-r from-blue-600 to-blue-800 text-white p-5 rounded-3xl font-bold hover:from-blue-700 hover:to-blue-900 transition-all transform hover:scale-105 shadow-lg">
+            <i class="fas fa-map-pin mr-2"></i> STIKER 1
+          </button>
+          <button onclick="claimReward('Stiker Keren')" class="game-button bg-gradient-to-r from-purple-600 to-purple-800 text-white p-5 rounded-3xl font-bold hover:from-purple-700 hover:to-purple-900 transition-all transform hover:scale-105 shadow-lg">
+            <i class="fas fa-sticky-note mr-2"></i> STIKER 2
+          </button>
+        </div>
+        
+        <div class="mt-8 relative z-10">
+          <p class="text-xs text-gray-500">Lapor ke tim Hexagon halaman ini sebagai bukti</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const selection = document.getElementById('selection-screen');
+    const arena = document.getElementById('game-arena');
+    const root = document.getElementById('game-root');
+    const stat = document.getElementById('stat-display');
+    const modal = document.getElementById('reward-modal');
+    const difficultyModal = document.getElementById('difficulty-modal');
+    let currentGame = '';
+    let currentDifficulty = '';
+    
+    // Create particle effect
+    function createParticle(x, y, emoji) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.textContent = emoji;
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      particle.style.setProperty('--x', (Math.random() - 0.5) * 100 + 'px');
+      particle.style.setProperty('--y', (Math.random() - 0.5) * 100 + 'px');
+      document.body.appendChild(particle);
+      setTimeout(() => particle.remove(), 1000);
+    }
+
+    function claimReward(item) {
+      const rewardText = `Keren! Lu milih ${item}. Screenshot layar ini & tunjukin ke Admin IG Hexagon!`;
+      alert(rewardText);
+      location.reload();
+    }
+    
+    function showDifficulty(game) {
+      currentGame = game;
+      difficultyModal.classList.remove('hidden');
+    }
+    
+    function closeDifficultyModal() {
+      difficultyModal.classList.add('hidden');
+    }
+    
+    function startGame(difficulty) {
+      currentDifficulty = difficulty;
+      difficultyModal.classList.add('hidden');
+      
+      if (currentGame === 'memory') {
+        initMemoryGame(difficulty);
+      } else if (currentGame === 'catcher') {
+        initCatcherGame(difficulty);
+      }
+    }
+
+    // --- MEMORY MATCH GAME ---
+    function initMemoryGame(difficulty) {
+      selection.classList.add('hidden');
+      arena.classList.remove('hidden');
+      stat.innerText = "Moves: 0";
+      
+      let icons;
+      if (difficulty === 'easy') {
+        // Easy: 4 pairs (8 cards total)
+        icons = ['bolt', 'plug', 'shield', 'microchip', 'bolt', 'plug', 'shield', 'microchip'];
+      } else {
+        // Hard: 4 pairs each (16 cards total) - 4 listrik, 4 tameng, 4 charger, 4 cpu
+        icons = [
+          'bolt', 'bolt', 'bolt', 'bolt', // 4 listrik
+          'shield', 'shield', 'shield', 'shield', // 4 tameng
+          'charging-station', 'charging-station', 'charging-station', 'charging-station', // 4 charger
+          'microchip', 'microchip', 'microchip', 'microchip' // 4 cpu
+        ];
+      }
+      
+      let shuffled = icons.sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matches = 0;
+      let moves = 0;
+      
+      // Adjust grid size based on difficulty
+      const gridCols = difficulty === 'easy' ? 'grid-cols-4' : 'grid-cols-4';
+      root.innerHTML = `<div class="grid ${gridCols} gap-3 w-full"></div>`;
+      const grid = root.querySelector('.grid');
+      
+      shuffled.forEach((icon) => {
+        const card = document.createElement('div');
+        card.className = "memory-card";
+        card.innerHTML = `<div class="card-inner"><div class="card-front"><i class="fas fa-question"></i></div><div class="card-back"><i class="fas fa-${icon}"></i></div></div>`;
+        card.onclick = (e) => {
+          if (flipped.length < 2 && !card.classList.contains('flipped')) {
+            card.classList.add('flipped');
+            createParticle(e.clientX, e.clientY, '✨');
+            flipped.push({ card, icon });
+            if (flipped.length === 2) {
+              moves++;
+              stat.innerText = `Moves: ${moves}`;
+              if (flipped[0].icon === flipped[1].icon) {
+                matches++;
+                flipped = [];
+                const totalMatches = difficulty === 'easy' ? 4 : 8;
+                if (matches === totalMatches) {
+                  setTimeout(() => {
+                    modal.classList.remove('hidden');
+                    createParticle(window.innerWidth/2, window.innerHeight/2, '🎉');
+                  }, 700);
+                }
+              } else {
+                setTimeout(() => { 
+                  flipped.forEach(f => f.card.classList.remove('flipped')); 
+                  flipped = []; 
+                }, 800);
+              }
+            }
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // --- POWER CATCHER GAME ---
+    function initCatcherGame(difficulty) {
+      selection.classList.add('hidden');
+      arena.classList.remove('hidden');
+      const canvas = document.createElement('canvas');
+      canvas.width = 350;
+      canvas.height = 400;
+      canvas.id = "game-canvas";
+      root.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let battery = difficulty === 'easy' ? 30 : 20; // Start with less battery in hard mode
+      let phoneX = 145;
+      let items = [];
+      let active = true;
+      let score = 0;
+
+      // Adjust game parameters based on difficulty
+      const spawnInterval = difficulty === 'easy' ? 900 : 600; // Faster spawning in hard mode
+      const badItemChance = difficulty === 'easy' ? 0.35 : 0.55; // More bad items in hard mode
+      const batteryDrain = difficulty === 'easy' ? 15 : 25; // More damage in hard mode
+      const batteryGain = difficulty === 'easy' ? 10 : 5; // Less gain in hard mode
+      const minSpeed = difficulty === 'easy' ? 4 : 5; // Faster items in hard mode
+      const maxSpeed = difficulty === 'easy' ? 7 : 10; // Faster items in hard mode
+
+      // Smooth & Accurate Movement
+      const moveHandler = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        phoneX = (clientX - rect.left) * (canvas.width / rect.width) - 30;
+        if (phoneX < 0) phoneX = 0;
+        if (phoneX > canvas.width - 60) phoneX = canvas.width - 60;
+      };
+      canvas.addEventListener('mousemove', moveHandler);
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); moveHandler(e); }, {passive: false});
+
+      function spawn() {
+        if (!active) return;
+        items.push({ 
+          x: Math.random() * (canvas.width - 40), 
+          y: -30, 
+          good: Math.random() > badItemChance, 
+          speed: minSpeed + Math.random() * (maxSpeed - minSpeed),
+          size: 25 + Math.random() * 10
+        });
+      }
+
+      function update() {
+        if (!active) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid background
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < canvas.width; i += 30) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, canvas.height);
+          ctx.stroke();
+        }
+        for (let i = 0; i < canvas.height; i += 30) {
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(canvas.width, i);
+          ctx.stroke();
+        }
+        
+        // Draw Phone
+        ctx.fillStyle = "#1e3a8a";
+        ctx.beginPath();
+        ctx.roundRect(phoneX, 350, 60, 40, 10);
+        ctx.fill();
+        
+        // Draw battery indicator
+        const gradient = ctx.createLinearGradient(phoneX, 350, phoneX + 60, 390);
+        if (battery > 60) {
+          gradient.addColorStop(0, '#10b981');
+          gradient.addColorStop(1, '#059669');
+        } else if (battery > 30) {
+          gradient.addColorStop(0, '#f59e0b');
+          gradient.addColorStop(1, '#d97706');
+        } else {
+          gradient.addColorStop(0, '#ef4444');
+          gradient.addColorStop(1, '#dc2626');
+        }
+        ctx.fillStyle = gradient;
+        ctx.fillRect(phoneX + 5, 355, (battery / 100) * 50, 25);
+        
+        ctx.fillStyle = "white";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText(`${battery}%`, phoneX + 16, 375);
+
+        // Draw items
+        items.forEach((item, i) => {
+          item.y += item.speed;
+          ctx.font = `${item.size}px Arial`;
+          
+          // Add glow effect for good items
+          if (item.good) {
+            ctx.shadowColor = '#10b981';
+            ctx.shadowBlur = 10;
+          } else {
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 10;
+          }
+          
+          ctx.fillText(item.good ? "⚡" : "💢", item.x, item.y);
+          ctx.shadowBlur = 0;
+          
+          if (item.y > 340 && item.y < 390 && item.x > phoneX - 10 && item.x < phoneX + 60) {
+            if (item.good) {
+              battery = Math.min(100, battery + batteryGain);
+              score += 10;
+              createParticle(phoneX + 30, 370, '⚡');
+            } else {
+              battery = Math.max(0, battery - batteryDrain);
+              createParticle(phoneX + 30, 370, '💥');
+            }
+            items.splice(i, 1);
+          }
+          if (item.y > 420) items.splice(i, 1);
+        });
+        
+        stat.innerHTML = `POWER: ${battery}% <span class="text-yellow-400">Score: ${score}</span>`;
+        
+        if (battery >= 100) { 
+          active = false; 
+          modal.classList.remove('hidden');
+          createParticle(window.innerWidth/2, window.innerHeight/2, '🎉');
+        }
+        else if (battery <= 0) { 
+          active = false; 
+          alert("Baterai Abis! Pake Hexagon mangkanya!"); 
+          location.reload(); 
+        }
+        else { 
+          requestAnimationFrame(update); 
+        }
+      }
+      setInterval(spawn, spawnInterval);
+      update();
+    }
+
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        this.beginPath(); 
+        this.moveTo(x+r, y); 
+        this.arcTo(x+w, y, x+w, y+h, r); 
+        this.arcTo(x+w, y+h, x, y+h, r); 
+        this.arcTo(x, y+h, x, y, r); 
+        this.arcTo(x, y, x+w, y, r); 
+        this.closePath(); 
+        return this;
+      }
+    }
+  </script>
+</body>
+</html>
